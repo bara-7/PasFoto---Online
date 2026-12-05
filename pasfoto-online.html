@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fc">
+  <title>PasFoto Online — Pembuat Pas Foto</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #697386;
+      --line: #e4e8f0;
+      --surface: #ffffff;
+      --page: #f6f8fc;
+      --primary: #315efb;
+      --primary-dark: #2449d8;
+      --soft-blue: #edf2ff;
+      --success: #147d57;
+      --shadow: 0 14px 40px rgba(29, 45, 83, .07);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--page);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.45;
+    }
+    button, input { font: inherit; }
+    .topbar {
+      height: 72px; display: flex; align-items: center; justify-content: space-between;
+      max-width: 1120px; margin: 0 auto; padding: 0 26px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 750; letter-spacing: -.03em; font-size: 19px; }
+    .brand-mark { width: 34px; height: 34px; border-radius: 11px; color: white; display:grid; place-items:center; background: var(--primary); box-shadow: 0 5px 12px rgba(49,94,251,.22); }
+    .privacy { color: var(--muted); font-size: 12px; display:flex; align-items:center; gap:7px; }
+    .privacy svg { color: var(--success); }
+    main { max-width: 1120px; padding: 35px 26px 56px; margin: 0 auto; }
+    .intro { text-align:center; margin: 0 auto 30px; max-width: 650px; }
+    .eyebrow { display:inline-flex; align-items:center; gap:7px; background: var(--soft-blue); color: var(--primary-dark); padding: 6px 11px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    h1 { font-size: clamp(30px, 4vw, 43px); line-height: 1.1; letter-spacing: -.045em; margin: 14px 0 11px; }
+    .intro p { margin: 0; color: var(--muted); font-size: 15px; }
+    .workspace { display:grid; grid-template-columns: minmax(0, 1.08fr) minmax(310px, .92fr); gap: 19px; align-items:stretch; }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); overflow:hidden; }
+    .panel-head { padding: 19px 21px 15px; border-bottom: 1px solid #eef0f5; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .panel-head h2 { font-size: 15px; margin:0; letter-spacing:-.015em; }
+    .step { color: var(--muted); font-size:11px; font-weight:650; }
+    .editor-body { padding: 19px 21px 21px; }
+    .section-label { font-size:12px; font-weight:700; margin:0 0 10px; }
+    .dropzone {
+      border: 1.5px dashed #c9d2e2; border-radius: 13px; background: #fafbfe;
+      min-height: 160px; padding: 22px; display:flex; align-items:center; justify-content:center;
+      text-align:center; cursor:pointer; transition: .18s ease; outline:none;
+    }
+    .dropzone:hover, .dropzone.dragover { border-color: var(--primary); background:#f3f6ff; }
+    .upload-icon { width:43px; height:43px; border-radius:13px; display:grid; place-items:center; margin:0 auto 10px; color:var(--primary); background:var(--soft-blue); }
+    .drop-main { font-size:13px; font-weight:700; }
+    .drop-sub { font-size:11px; color:var(--muted); margin-top:4px; }
+    .file-meta { display:none; text-align:left; align-items:center; gap:11px; width:100%; }
+    .file-icon { width:40px; height:40px; flex:0 0 40px; display:grid; place-items:center; border-radius:11px; background:var(--soft-blue); color:var(--primary); }
+    .file-name { min-width:0; font-size:12px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .file-size { color:var(--muted); font-size:11px; margin-top:3px; }
+    .change-link { color:var(--primary); font-size:11px; font-weight:700; margin-left:auto; white-space:nowrap; }
+    .divider { border:0; border-top:1px solid #eef0f5; margin:20px 0; }
+    .size-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; }
+    .size-option { border:1px solid var(--line); background:#fff; border-radius:12px; padding:11px 9px; text-align:left; cursor:pointer; transition:.15s ease; min-height:78px; }
+    .size-option:hover { border-color:#9aafff; }
+    .size-option.active { border:1.5px solid var(--primary); background:#f5f7ff; box-shadow:0 0 0 3px rgba(49,94,251,.07); padding:10.5px 8.5px; }
+    .size-top { display:flex; justify-content:space-between; align-items:center; gap:4px; }
+    .size-name { font-size:14px; font-weight:750; }
+    .check { width:16px; height:16px; border-radius:50%; background:var(--primary); color:white; display:none; place-items:center; }
+    .active .check { display:grid; }
+    .size-detail { font-size:10px; color:var(--muted); margin-top:5px; }
+    .size-pixels { font-size:10px; color:#8791a3; margin-top:2px; }
+    .control-row { display:flex; align-items:center; justify-content:space-between; margin:0 0 8px; }
+    .control-row label { font-size:12px; font-weight:700; }
+    .control-value { color:var(--muted); font-size:11px; font-variant-numeric:tabular-nums; }
+    input[type="range"] { width:100%; accent-color:var(--primary); cursor:pointer; }
+    .range-help { display:flex; justify-content:space-between; color:#929bad; font-size:10px; margin-top:1px; }
+    .tip { margin-top:15px; display:flex; gap:9px; padding:11px 12px; background:#f7f9fc; border-radius:10px; color:var(--muted); font-size:10.5px; line-height:1.5; }
+    .tip svg { flex:0 0 auto; color:#7182a5; margin-top:1px; }
+    .preview-panel { display:flex; flex-direction:column; }
+    .preview-content { padding:21px; display:flex; flex-direction:column; flex:1; }
+    .preview-stage { flex:1; min-height:340px; border-radius:13px; background-color:#f4f6fa; background-image:radial-gradient(#dce1eb .8px, transparent .8px); background-size:14px 14px; display:flex; align-items:center; justify-content:center; padding:26px; overflow:hidden; }
+    .photo-frame { position:relative; width:min(100%, 220px); aspect-ratio: 3 / 4; background:white; box-shadow:0 10px 28px rgba(26,37,62,.19); display:flex; align-items:center; justify-content:center; overflow:hidden; touch-action:none; }
+    #previewCanvas { display:block; width:100%; height:100%; object-fit:fill; cursor:grab; }
+    #previewCanvas:active { cursor:grabbing; }
+    .empty-preview { text-align:center; color:#9aa4b5; }
+    .empty-preview svg { margin-bottom:8px; opacity:.65; }
+    .empty-preview div { font-size:12px; font-weight:650; }
+    .empty-preview small { display:block; font-size:10px; margin-top:4px; }
+    .preview-caption { display:flex; justify-content:space-between; align-items:center; margin-top:13px; gap:10px; }
+    .preview-caption span { color:var(--muted); font-size:10.5px; }
+    .format-pill { background:#f1f4f9; color:#59657a; border-radius:6px; padding:5px 7px; font-size:10px; font-weight:750; }
+    .download-btn { border:0; color:white; background:var(--primary); border-radius:11px; min-height:46px; display:flex; align-items:center; justify-content:center; gap:9px; font-size:13px; font-weight:750; cursor:pointer; margin-top:18px; transition:.15s ease; }
+    .download-btn:hover:not(:disabled) { background:var(--primary-dark); transform:translateY(-1px); }
+    .download-btn:disabled { background:#cbd2df; cursor:not-allowed; }
+    .download-note { text-align:center; color:#929bad; font-size:10px; margin-top:9px; }
+    .how { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:22px; }
+    .how-card { background:#fff; border:1px solid var(--line); border-radius:13px; padding:15px; display:flex; gap:11px; align-items:flex-start; }
+    .how-num { width:25px; height:25px; border-radius:8px; display:grid; place-items:center; background:var(--soft-blue); color:var(--primary); font-size:11px; font-weight:800; flex:0 0 25px; }
+    .how-card strong { display:block; font-size:11px; margin-bottom:3px; }
+    .how-card span { display:block; font-size:10px; color:var(--muted); }
+    footer { max-width:1120px; margin:0 auto; padding:0 26px 25px; text-align:center; color:#98a1b0; font-size:10px; }
+    #fileInput { display:none; }
+    @media (max-width:760px) {
+      .topbar { height:62px; padding:0 17px; }
+      main { padding:25px 15px 35px; }
+      .workspace { grid-template-columns:1fr; }
+      .preview-panel { min-height:500px; }
+      .preview-stage { min-height:330px; }
+      .how { grid-template-columns:1fr; gap:8px; }
+      footer { padding:0 15px 20px; }
+      .privacy { font-size:0; gap:0; }
+    }
+    @media (max-width:380px) {
+      .editor-body,.preview-content { padding:16px; }
+      .panel-head { padding:16px; }
+      .size-option { padding:9px 7px; }
+      .size-option.active { padding:8.5px 6.5px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>
+      </div>
+      <a href="https://codein.my.id" target="_blank" rel="noopener" style="text-decoration: none; color: black; cursor: pointer;">PasFoto<span style="color:var(--primary)">Online</span></a>
+    </div>
+    <div class="privacy">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg>
+      Foto diproses di perangkat Anda
+    </div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div class="eyebrow"><span>✦</span> PAS FOTO DALAM BEBERAPA KLIK</div>
+      <h1>Foto biasa jadi pas foto.</h1>
+      <p>Unggah foto, pilih ukuran yang dibutuhkan, atur posisi, lalu unduh hasilnya.</p>
+    </section>
+
+    <section class="workspace" aria-label="Editor pas foto">
+      <div class="panel">
+        <div class="panel-head"><h2>Atur foto Anda</h2><span class="step">LANGKAH 1–3</span></div>
+        <div class="editor-body">
+          <p class="section-label">1. Upload foto</p>
+          <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp">
+          <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Pilih atau jatuhkan foto di sini">
+            <div id="uploadPrompt">
+              <div class="upload-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M20 16.5v2A1.5 1.5 0 0 1 18.5 20h-13A1.5 1.5 0 0 1 4 18.5v-2"/></svg>
+              </div>
+              <div class="drop-main">Klik untuk memilih foto</div>
+              <div class="drop-sub">atau tarik dan letakkan foto di sini · JPG, PNG, WEBP</div>
+            </div>
+            <div id="fileMeta" class="file-meta">
+              <div class="file-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></div>
+              <div style="min-width:0"><div class="file-name" id="fileName"></div><div class="file-size" id="fileSize"></div></div>
+              <span class="change-link">Ganti foto</span>
+            </div>
+          </div>
+
+          <hr class="divider">
+          <p class="section-label">2. Pilih ukuran pas foto</p>
+          <div class="size-grid" role="group" aria-label="Ukuran pas foto">
+            <button class="size-option" data-size="2x3" type="button">
+              <div class="size-top"><span class="size-name">2 × 3</span><span class="check">✓</span></div>
+              <div class="size-detail">2 × 3 cm</div><div class="size-pixels">236 × 354 px</div>
+            </button>
+            <button class="size-option active" data-size="3x4" type="button" aria-pressed="true">
+              <div class="size-top"><span class="size-name">3 × 4</span><span class="check">✓</span></div>
+              <div class="size-detail">3 × 4 cm</div><div class="size-pixels">354 × 472 px</div>
+            </button>
+            <button class="size-option" data-size="4x6" type="button">
+              <div class="size-top"><span class="size-name">4 × 6</span><span class="check">✓</span></div>
+              <div class="size-detail">4 × 6 cm</div><div class="size-pixels">472 × 709 px</div>
+            </button>
+          </div>
+
+          <hr class="divider">
+          <div class="control-row"><label for="zoom">3. Atur pembingkaian</label><span class="control-value" id="zoomValue">100%</span></div>
+          <input id="zoom" type="range" min="100" max="200" value="100" step="1" disabled>
+          <div class="range-help"><span>Perkecil</span><span>Perbesar</span></div>
+          <div class="tip">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 11v5m0-8h.01"/></svg>
+            <span>Geser foto pada area preview untuk mengatur posisi. Gunakan slider untuk memperbesar. Crop otomatis dimulai dari bagian tengah foto.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel preview-panel">
+        <div class="panel-head"><h2>Preview pas foto</h2><span class="step">HASIL</span></div>
+        <div class="preview-content">
+          <div class="preview-stage">
+            <div class="photo-frame" id="photoFrame">
+              <canvas id="previewCanvas" width="354" height="472" hidden aria-label="Preview hasil crop pas foto"></canvas>
+              <div class="empty-preview" id="emptyPreview">
+                <svg width="43" height="43" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="7" y="5" width="34" height="38" rx="4"/><circle cx="24" cy="18" r="6"/><path d="M13 38c1.5-7 5.5-10 11-10s9.5 3 11 10"/></svg>
+                <div>Preview akan muncul di sini</div><small>Upload foto untuk memulai</small>
+              </div>
+            </div>
+          </div>
+          <div class="preview-caption"><span id="previewSize">Ukuran: 3 × 4 cm</span><span class="format-pill">JPG · 300 DPI</span></div>
+          <button class="download-btn" id="downloadBtn" type="button" disabled>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg>
+            Download Pas Foto
+          </button>
+          <div class="download-note" id="downloadNote">File akan disiapkan sesuai ukuran cetak yang dipilih.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="how" aria-label="Cara menggunakan">
+      <div class="how-card"><div class="how-num">1</div><div><strong>Upload foto</strong><span>Pilih foto dari HP atau komputer.</span></div></div>
+      <div class="how-card"><div class="how-num">2</div><div><strong>Pilih ukuran</strong><span>Tentukan 2×3, 3×4, atau 4×6 cm.</span></div></div>
+      <div class="how-card"><div class="how-num">3</div><div><strong>Unduh hasil</strong><span>Simpan JPG untuk kebutuhan cetak.</span></div></div>
+    </section>
+  </main>
+  <footer>PasFoto Online · Pemrosesan foto berlangsung langsung di browser. Foto tidak diunggah ke server.</footer>
+
+  <script>
+    (() => {
+      'use strict';
+      const SIZES = {
+        '2x3': { label: '2 × 3 cm', width: 236, height: 354 },
+        '3x4': { label: '3 × 4 cm', width: 354, height: 472 },
+        '4x6': { label: '4 × 6 cm', width: 472, height: 709 }
+      };
+      const $ = (id) => document.getElementById(id);
+      const fileInput = $('fileInput');
+      const dropzone = $('dropzone');
+      const canvas = $('previewCanvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+      const zoomInput = $('zoom');
+      const downloadBtn = $('downloadBtn');
+      let image = null;
+      let currentFileName = 'pas-foto';
+      let selectedSize = '3x4';
+      let zoom = 1;
+      let centerX = 0;
+      let centerY = 0;
+      let crop = null;
+      let dragging = false;
+      let lastPointer = null;
+      let objectUrl = null;
+
+      function getBaseCrop() {
+        const iw = image.naturalWidth || image.width;
+        const ih = image.naturalHeight || image.height;
+        const ratio = SIZES[selectedSize].width / SIZES[selectedSize].height;
+        let width = iw;
+        let height = ih;
+        if (iw / ih > ratio) width = ih * ratio;
+        else height = iw / ratio;
+        return { width, height };
+      }
+
+      function updateCrop() {
+        if (!image) return;
+        const base = getBaseCrop();
+        const width = base.width / zoom;
+        const height = base.height / zoom;
+        if (!centerX && !centerY) {
+          centerX = (image.naturalWidth || image.width) / 2;
+          centerY = (image.naturalHeight || image.height) / 2;
+        }
+        const iw = image.naturalWidth || image.width;
+        const ih = image.naturalHeight || image.height;
+        centerX = Math.min(iw - width / 2, Math.max(width / 2, centerX));
+        centerY = Math.min(ih - height / 2, Math.max(height / 2, centerY));
+        crop = { x: centerX - width / 2, y: centerY - height / 2, width, height };
+      }
+
+      function renderPreview() {
+        if (!image) return;
+        const size = SIZES[selectedSize];
+        canvas.width = size.width;
+        canvas.height = size.height;
+        updateCrop();
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(image, crop.x, crop.y, crop.width, crop.height, 0, 0, canvas.width, canvas.height);
+        canvas.hidden = false;
+        $('emptyPreview').hidden = true;
+        $('photoFrame').style.aspectRatio = `${size.width} / ${size.height}`;
+        $('previewSize').textContent = `Ukuran: ${size.label}`;
+        $('zoomValue').textContent = `${Math.round(zoom * 100)}%`;
+        zoomInput.value = String(Math.round(zoom * 100));
+        zoomInput.disabled = false;
+        downloadBtn.disabled = false;
+      }
+
+      function formatBytes(bytes) {
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      function loadFile(file) {
+        if (!file) return;
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+          alert('Format file belum didukung. Gunakan JPG, PNG, atau WEBP.');
+          return;
+        }
+        if (file.size > 20 * 1024 * 1024) {
+          alert('Ukuran file maksimal 20 MB.');
+          return;
+        }
+        const nextUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          if (objectUrl) URL.revokeObjectURL(objectUrl);
+          objectUrl = nextUrl;
+          image = img;
+          currentFileName = file.name.replace(/\.[^.]+$/, '').replace(/[^a-z0-9_-]+/gi, '-').replace(/^-+|-+$/g, '') || 'pas-foto';
+          centerX = (img.naturalWidth || img.width) / 2;
+          centerY = (img.naturalHeight || img.height) / 2;
+          zoom = 1;
+          $('fileName').textContent = file.name;
+          $('fileSize').textContent = `${formatBytes(file.size)} · ${img.naturalWidth || img.width} × ${img.naturalHeight || img.height} px`;
+          $('uploadPrompt').style.display = 'none';
+          $('fileMeta').style.display = 'flex';
+          zoomInput.value = '100';
+          renderPreview();
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(nextUrl);
+          alert('Foto tidak dapat dibuka. Coba file gambar lain.');
+        };
+        img.src = nextUrl;
+      }
+
+      dropzone.addEventListener('click', () => fileInput.click());
+      dropzone.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); fileInput.click(); }
+      });
+      fileInput.addEventListener('change', (event) => loadFile(event.target.files[0]));
+      ['dragenter', 'dragover'].forEach(type => dropzone.addEventListener(type, (event) => {
+        event.preventDefault(); dropzone.classList.add('dragover');
+      }));
+      ['dragleave', 'drop'].forEach(type => dropzone.addEventListener(type, (event) => {
+        event.preventDefault(); dropzone.classList.remove('dragover');
+      }));
+      dropzone.addEventListener('drop', (event) => loadFile(event.dataTransfer.files[0]));
+
+      document.querySelectorAll('.size-option').forEach(button => {
+        button.addEventListener('click', () => {
+          selectedSize = button.dataset.size;
+          document.querySelectorAll('.size-option').forEach(option => {
+            const active = option === button;
+            option.classList.toggle('active', active);
+            option.setAttribute('aria-pressed', String(active));
+          });
+          centerX = image ? (image.naturalWidth || image.width) / 2 : 0;
+          centerY = image ? (image.naturalHeight || image.height) / 2 : 0;
+          zoom = 1;
+          zoomInput.value = '100';
+          if (image) renderPreview();
+          else {
+            const size = SIZES[selectedSize];
+            $('photoFrame').style.aspectRatio = `${size.width} / ${size.height}`;
+            $('previewSize').textContent = `Ukuran: ${size.label}`;
+          }
+        });
+      });
+
+      zoomInput.addEventListener('input', () => {
+        if (!image) return;
+        zoom = Number(zoomInput.value) / 100;
+        renderPreview();
+      });
+
+      function pointerPosition(event) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: event.clientX - rect.left, y: event.clientY - rect.top, width: rect.width, height: rect.height };
+      }
+      canvas.addEventListener('pointerdown', (event) => {
+        if (!image) return;
+        dragging = true;
+        lastPointer = pointerPosition(event);
+        canvas.setPointerCapture(event.pointerId);
+      });
+      canvas.addEventListener('pointermove', (event) => {
+        if (!dragging || !lastPointer || !crop) return;
+        const p = pointerPosition(event);
+        const dx = p.x - lastPointer.x;
+        const dy = p.y - lastPointer.y;
+        centerX -= dx * crop.width / p.width;
+        centerY -= dy * crop.height / p.height;
+        lastPointer = p;
+        renderPreview();
+      });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => canvas.addEventListener(type, () => {
+        dragging = false; lastPointer = null;
+      }));
+
+      function addJfifDpi(arrayBuffer, dpi) {
+        const bytes = new Uint8Array(arrayBuffer.slice(0));
+        // Set JFIF density units to dots-per-inch and write the requested density.
+        for (let i = 0; i < bytes.length - 12; i++) {
+          if (bytes[i] === 0x4a && bytes[i + 1] === 0x46 && bytes[i + 2] === 0x49 && bytes[i + 3] === 0x46 && bytes[i + 4] === 0x00) {
+            bytes[i + 7] = 1;
+            bytes[i + 8] = (dpi >> 8) & 0xff;
+            bytes[i + 9] = dpi & 0xff;
+            bytes[i + 10] = (dpi >> 8) & 0xff;
+            bytes[i + 11] = dpi & 0xff;
+            break;
+          }
+        }
+        return new Blob([bytes], { type: 'image/jpeg' });
+      }
+
+      downloadBtn.addEventListener('click', () => {
+        if (!image) return;
+        const size = SIZES[selectedSize];
+        const output = document.createElement('canvas');
+        output.width = size.width;
+        output.height = size.height;
+        const outCtx = output.getContext('2d', { alpha: false });
+        outCtx.fillStyle = '#ffffff';
+        outCtx.fillRect(0, 0, output.width, output.height);
+        outCtx.imageSmoothingEnabled = true;
+        outCtx.imageSmoothingQuality = 'high';
+        outCtx.drawImage(image, crop.x, crop.y, crop.width, crop.height, 0, 0, output.width, output.height);
+        output.toBlob(async (blob) => {
+          if (!blob) { alert('Gagal membuat file. Silakan coba lagi.'); return; }
+          const buffer = await blob.arrayBuffer();
+          const finalBlob = addJfifDpi(buffer, 300);
+          const url = URL.createObjectURL(finalBlob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `${currentFileName}-pas-foto-${selectedSize}-300dpi.jpg`;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          $('downloadNote').textContent = `Berhasil disiapkan: ${size.width} × ${size.height} px · 300 DPI`;
+        }, 'image/jpeg', 0.94);
+      });
+
+      // Initial preview aspect ratio for the default 3 × 4 cm selection.
+      $('photoFrame').style.aspectRatio = '354 / 472';
+    })();
+  </script>
+</body>
+</html>
